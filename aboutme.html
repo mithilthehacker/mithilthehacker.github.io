@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Me - Mithilthehacker's Blog!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-outer: #0a1f0a;
+      --bg-screen: #040b04;
+      --fg-main: #33ff33;
+      --fg-dim: #1d991d;
+      --fg-glow: rgba(51, 255, 51, 0.35);
+      --scanline: rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-outer);
+      color: var(--fg-main);
+      font-family: 'VT323', monospace;
+      font-size: 1.35rem;
+      line-height: 1.45;
+      min-height: 100vh;
+      padding: clamp(12px, 3.5vw, 38px);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .terminal-screen {
+      position: relative;
+      width: 100%;
+      max-width: 980px;
+      background-color: var(--bg-screen);
+      border: 4px solid var(--fg-main);
+      box-shadow:
+        0 0 24px var(--fg-glow),
+        inset 0 0 60px rgba(0, 0, 0, 0.65);
+      padding: clamp(16px, 3vw, 32px);
+      overflow-x: hidden;
+      z-index: 1;
+    }
+
+    .terminal-screen::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        var(--scanline),
+        var(--scanline) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    h1, h2, h3, a, .ticker-text, .cli-output {
+      text-shadow: 0 0 6px var(--fg-glow);
+    }
+
+    .boot-header {
+      text-align: center;
+      font-family: 'VT323', monospace;
+      font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+      color: var(--fg-main);
+      border-bottom: 1px dashed var(--fg-dim);
+      padding-bottom: 10px;
+    }
+
+    .boot-header .ready-line {
+      text-align: left;
+      margin-top: 6px;
+    }
+
+    .cursor-block {
+      display: inline-block;
+      width: 0.65em;
+      height: 1em;
+      background-color: var(--fg-main);
+      vertical-align: -0.14em;
+      margin-left: 2px;
+      animation: blink-cursor 1s steps(1, end) infinite;
+    }
+
+    @keyframes blink-cursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .hero-header {
+      text-align: center;
+      border-top: 3px double var(--fg-main);
+      border-bottom: 3px double var(--fg-main);
+      padding: 20px 12px;
+      margin-bottom: 18px;
+    }
+
+    .hero-header h1 {
+      font-family: 'Press Start 2P', 'VT323', monospace;
+      font-size: clamp(1.2rem, 3.4vw, 1.95rem);
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .hero-header .subtitle {
+      font-size: clamp(1.2rem, 2.4vw, 1.6rem);
+    }
+
+    .ticker-wrapper {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border: 2px solid var(--fg-main);
+      background-color: rgba(51, 255, 51, 0.04);
+      padding: 8px 0;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+
+    .ticker-wrapper:hover .ticker-track,
+    .ticker-wrapper.paused .ticker-track {
+      animation-play-state: paused;
+    }
+
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: ticker-marquee 38s linear infinite;
+    }
+
+    .ticker-text {
+      white-space: nowrap;
+      font-size: 1.45rem;
+      padding-right: 3rem;
+      letter-spacing: 0.04em;
+    }
+
+    @keyframes ticker-marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .site-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 14px;
+      margin-bottom: 24px;
+      padding: 10px;
+      border-bottom: 2px solid var(--fg-main);
+    }
+
+    .site-nav a {
+      color: var(--fg-main);
+      text-decoration: none;
+      font-family: 'Press Start 2P', 'VT323', monospace;
+      font-size: clamp(0.68rem, 1.6vw, 0.85rem);
+      padding: 8px 10px;
+      border: 2px solid transparent;
+      transition: background-color 0.08s, color 0.08s;
+    }
+
+    .site-nav a:hover,
+    .site-nav a:focus-visible {
+      background-color: var(--fg-main);
+      color: var(--bg-screen);
+      text-shadow: none;
+      outline: none;
+    }
+
+    .cli-box {
+      border: 3px solid var(--fg-main);
+      padding: 16px clamp(14px, 3vw, 24px);
+      margin-bottom: 24px;
+      background-color: rgba(51, 255, 51, 0.03);
+    }
+
+    .cli-hint {
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+    }
+
+    .cmd-chip {
+      background: transparent;
+      color: var(--fg-main);
+      border: 1px solid var(--fg-dim);
+      font-family: 'VT323', monospace;
+      font-size: 1.1rem;
+      padding: 1px 7px;
+      cursor: pointer;
+      transition: background-color 0.08s, color 0.08s;
+    }
+
+    .cmd-chip:hover,
+    .cmd-chip:focus-visible {
+      background-color: var(--fg-main);
+      color: var(--bg-screen);
+      border-color: var(--fg-main);
+      text-shadow: none;
+      outline: none;
+    }
+
+    .cli-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 2px solid var(--fg-main);
+      padding: 8px 12px;
+      background-color: var(--bg-screen);
+    }
+
+    .cli-prompt {
+      font-family: 'Press Start 2P', 'VT323', monospace;
+      font-size: 0.9rem;
+      user-select: none;
+    }
+
+    .cli-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--fg-main);
+      font-family: 'VT323', monospace;
+      font-size: 1.45rem;
+      caret-color: var(--fg-main);
+      text-shadow: 0 0 6px var(--fg-glow);
+    }
+
+    .cli-input::placeholder {
+      color: var(--fg-dim);
+      opacity: 0.85;
+    }
+
+    .cli-output {
+      margin-top: 10px;
+      font-size: 1.2rem;
+      min-height: 1.4em;
+      color: var(--fg-main);
+      white-space: pre-wrap;
+    }
+
+    .content-box {
+      border: 3px solid var(--fg-main);
+      padding: 20px clamp(14px, 3vw, 26px);
+      margin-bottom: 24px;
+    }
+
+    .content-box-title {
+      font-family: 'Press Start 2P', 'VT323', monospace;
+      font-size: clamp(0.9rem, 2vw, 1.15rem);
+      display: inline-block;
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--fg-main);
+      padding-bottom: 4px;
+    }
+
+    .about-photo-wrap {
+      margin-bottom: 16px;
+    }
+
+    .about-portrait {
+      display: block;
+      height: 240px;
+      width: auto;
+      max-width: 100%;
+      border: 2px solid var(--fg-main);
+      box-shadow: 0 0 12px var(--fg-glow);
+    }
+
+    .content-box p {
+      margin-bottom: 12px;
+      font-size: clamp(1.25rem, 2.2vw, 1.45rem);
+    }
+
+    .content-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .lead-line {
+      font-weight: bold;
+      letter-spacing: 0.03em;
+    }
+
+    .retro-btn {
+      display: inline-block;
+      margin-top: 10px;
+      margin-right: 10px;
+      color: var(--fg-main);
+      text-decoration: none;
+      font-family: 'Press Start 2P', 'VT323', monospace;
+      font-size: 0.78rem;
+      padding: 10px 14px;
+      border: 2px solid var(--fg-main);
+      background: transparent;
+      cursor: pointer;
+      transition: background-color 0.08s, color 0.08s;
+    }
+
+    .retro-btn:hover,
+    .retro-btn:focus-visible {
+      background-color: var(--fg-main);
+      color: var(--bg-screen);
+      text-shadow: none;
+      outline: none;
+    }
+
+    .site-footer {
+      text-align: center;
+      border-top: 3px double var(--fg-main);
+      padding-top: 16px;
+      font-size: 1.25rem;
+    }
+
+    @media (max-width: 768px) {
+      .site-nav {
+        gap: 8px;
+      }
+
+      .site-nav a {
+        padding: 6px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="terminal-screen" id="top">
+    <div class="boot-header">
+      <div>**** MITHILTHEHACKER'S BLOG // ABOUT ME ****</div>
+      <div class="ready-line">USER: MITHILTHEHACKER<span class="cursor-block" aria-hidden="true"></span></div>
+    </div>
+
+    <header class="hero-header">
+      <h1>ABOUT ME</h1>
+      <p class="subtitle">Robots, electronics, coding, and why things stop working</p>
+    </header>
+
+    <div class="ticker-wrapper" id="ticker" title="Hover or click to pause/resume scrolling text">
+      <div class="ticker-track">
+        <span class="ticker-text">
+          NEW PROJECTS! | CHECK OUT MY GITHUB! | DOES ANYONE READ THIS? | ARTICLES EVERY MONTH! | TECHNOBLADE NEVER DIES! | HERE'S MONIKA'S WRITING TIP OF THE DAY: Ù̸̟̩̗̈́̓͌̂͛̓̈́̎̒̀͒̽̿̕B̴͖͍͕͓̙͔̣͔̟̦͆K̷̰̟̞͌È̸̛̱̄̄̐̈́̉̎̐͊̋̇͝ú̶̢̝̺̠͍͙́̉̃̎̄̈́̈́͒͑̌̾͋́͗ͅḑ̵̨̢̧̡̟̙̞̟̱͙̭̱̂͜j̵̡̛̘͇͇̯̠̞̮̉̐͋͛̔̾͠ẍ̷̡̧̳͍̥̬̘̩̗̦͓̺́͛͒͋̀̈́͛̈́̀̔̅ṇ̷̈̓̽̍̊̅̓͝͠͝z̵̧̧̝̹̲͖͕̣͚̿̀̑͛̑̓̎͊͒̓͜͝l̸̢̧͉͇̘̠̯͚̫̃̃͜f̵̧̹͙͙̩̹̐͛̂̒̒̆̊̊͘ ̸̱͕͇̙͚̥͔̳̺̝̹̪̄̐̌̈́ͅ3̸̢̩̣͙͔̹̝̻͙̙͉̺̦͉̗͑̃̑̒e̷̛̛͍̤͎̐͂̔̋͒̌͗̈́̈̈͂̕q̵̟̪̼̻͌͒ỳ̶̛̠͕̱̲̥̍̊̂̐͐i̵̦̙͑̍̎͂̍͗͒͆̋̾͛̍̚͠s̷̱̝̠̓̊̓̿͑̿̈́̍͐̔̓̉͊͗̾d̷͍͎̦͉̆̋̑̑͘ͅu̶͍͑͌͜͝ǫ̷̛̜̰͙͍̘̖̳͔̙͕͈̥̹͐͗́̊̒̂̍͌͗̋̔̚͠͠ ̸̧͙̞̱̏̂͐̌̆̎͗̈̚͘8̸̩͍̊̌̽͋̀̀͊͂̿͝ ̸̡̨̨͈̣͈͖̞͙̟̮̋3̶̢͍͕̤̇̅̓͠͝ͅ8̵̢̢̨͈͉̀͆̍̊̿̆̌͠Ẽ̶̛̯̺̝̺̭̤̞̺͚̦͙͇̈́͂̄̓̌̓̂̕͝W̵̪̥̪͈̗̭͚̗̼̜̥͓͓̥̽̊̿͆͐́͗͋͛̌͒̕͠͝U̵̹̒͗̆̈́̉̏ &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+        </span>
+        <span class="ticker-text" aria-hidden="true">
+          NEW PROJECTS! | CHECK OUT MY GITHUB! | DOES ANYONE READ THIS? | ARTICLES EVERY MONTH! | TECHNOBLADE NEVER DIES! | HERE'S MONIKA'S WRITING TIP OF THE DAY: Ù̸̟̩̗̈́̓͌̂͛̓̈́̎̒̀͒̽̿̕B̴͖͍͕͓̙͔̣͔̟̦͆K̷̰̟̞͌È̸̛̱̄̄̐̈́̉̎̐͊̋̇͝ú̶̢̝̺̠͍͙́̉̃̎̄̈́̈́͒͑̌̾͋́͗ͅḑ̵̨̢̧̡̟̙̞̟̱͙̭̱̂͜j̵̡̛̘͇͇̯̠̞̮̉̐͋͛̔̾͠ẍ̷̡̧̳͍̥̬̘̩̗̦͓̺́͛͒͋̀̈́͛̈́̀̔̅ṇ̷̈̓̽̍̊̅̓͝͠͝z̵̧̧̝̹̲͖͕̣͚̿̀̑͛̑̓̎͊͒̓͜͝l̸̢̧͉͇̘̠̯͚̫̃̃͜f̵̧̹͙͙̩̹̐͛̂̒̒̆̊̊͘ ̸̱͕͇̙͚̥͔̳̺̝̹̪̄̐̌̈́ͅ3̸̢̩̣͙͔̹̝̻͙̙͉̺̦͉̗͑̃̑̒e̷̛̛͍̤͎̐͂̔̋͒̌͗̈́̈̈͂̕q̵̟̪̼̻͌͒ỳ̶̛̠͕̱̲̥̍̊̂̐͐i̵̦̙͑̍̎͂̍͗͒͆̋̾͛̍̚͠s̷̱̝̠̓̊̓̿͑̿̈́̍͐̔̓̉͊͗̾d̷͍͎̦͉̆̋̑̑͘ͅu̶͍͑͌͜͝ǫ̷̛̜̰͙͍̘̖̳͔̙͕͈̥̹͐͗́̊̒̂̍͌͗̋̔̚͠͠ ̸̧͙̞̱̏̂͐̌̆̎͗̈̚͘8̸̩͍̊̌̽͋̀̀͊͂̿͝ ̸̡̨̨͈̣͈͖̞͙̟̮̋3̶̢͍͕̤̇̅̓͠͝ͅ8̵̢̢̨͈͉̀͆̍̊̿̆̌͠Ẽ̶̛̯̺̝̺̭̤̞̺͚̦͙͇̈́͂̄̓̌̓̂̕͝W̵̪̥̪͈̗̭͚̗̼̜̥͓͓̥̽̊̿͆͐́͗͋͛̌͒̕͠͝U̵̹̒͗̆̈́̉̏ &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+        </span>
+      </div>
+    </div>
+
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html">[HOME]</a>
+      <a href="projects.html">[PROJECTS]</a>
+      <a href="aboutme.html">[ABOUT ME]</a>
+      <a href="https://github.com/mithilthehacker" target="_blank" rel="noopener noreferrer">[GITHUB]</a>
+      <a href="https://www.youtube.com/@vexynrobotics" target="_blank" rel="noopener noreferrer">[YOUTUBE]</a>
+    </nav>
+
+    <section class="cli-box" aria-label="Command navigation">
+      <div class="cli-hint">
+        <span>COMMANDS:</span>
+        <button type="button" class="cmd-chip" data-cmd="home">home</button>
+        <button type="button" class="cmd-chip" data-cmd="projects">projects</button>
+        <button type="button" class="cmd-chip" data-cmd="about">about</button>
+        <button type="button" class="cmd-chip" data-cmd="github">github</button>
+        <button type="button" class="cmd-chip" data-cmd="youtube">youtube</button>
+        <button type="button" class="cmd-chip" data-cmd="help">help</button>
+        <button type="button" class="cmd-chip" data-cmd="clear">clear</button>
+      </div>
+      <form class="cli-form" id="cli-form" autocomplete="off">
+        <span class="cli-prompt" aria-hidden="true">&gt;</span>
+        <input
+          type="text"
+          id="cli-input"
+          class="cli-input"
+          placeholder="Type a command and press Enter (e.g., projects)"
+          aria-label="Enter navigation command"
+        />
+      </form>
+      <div class="cli-output" id="cli-output" aria-live="polite">Type "help" for available commands.</div>
+    </section>
+
+    <section class="content-box">
+      <h2 class="content-box-title">Who Am I?</h2>
+      <div class="about-photo-wrap">
+        <img
+          src="avatar.jpg"
+          alt="Portrait of Mithil"
+          class="about-portrait"
+          height="240"
+        />
+      </div>
+      <p class="lead-line">Hey! I’m Mithil.</p>
+      <p>This site is my corner of the internet for robots, electronics, coding, and random side experiments.</p>
+      <p>I like documenting builds, failures, fixes, and weird discoveries—especially figuring out why things work in the first place, and why they suddenly stop working right when you show someone.</p>
+      <a href="projects.html" class="retro-btn">[SEE PROJECTS]</a>
+      <a href="index.html" class="retro-btn">[BACK HOME]</a>
+    </section>
+
+    <footer class="site-footer">
+      <p>&copy; 2026 MITHILTHEHACKER</p>
+    </footer>
+  </main>
+
+  <script>
+    const ticker = document.getElementById('ticker');
+    ticker.addEventListener('click', () => {
+      ticker.classList.toggle('paused');
+    });
+
+    const cliForm = document.getElementById('cli-form');
+    const cliInput = document.getElementById('cli-input');
+    const cliOutput = document.getElementById('cli-output');
+    const cmdChips = document.querySelectorAll('.cmd-chip');
+
+    const runCommand = (rawInput) => {
+      const cmd = rawInput.trim().toLowerCase();
+      if (!cmd) return;
+
+      switch (cmd) {
+        case 'home':
+          window.location.href = 'index.html';
+          cliOutput.textContent = '> Opening INDEX.HTML...';
+          break;
+        case 'projects':
+          window.location.href = 'projects.html';
+          cliOutput.textContent = '> Opening PROJECTS.HTML...';
+          break;
+        case 'about':
+        case 'about me':
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          cliOutput.textContent = '> Already in ABOUT ME.';
+          break;
+        case 'github':
+          window.open('https://github.com/mithilthehacker', '_blank', 'noopener,noreferrer');
+          cliOutput.textContent = '> Opening GITHUB in a new tab...';
+          break;
+        case 'youtube':
+          window.open('https://www.youtube.com/', '_blank', 'noopener,noreferrer');
+          cliOutput.textContent = '> Opening YOUTUBE in a new tab...';
+          break;
+        case 'help':
+          cliOutput.textContent =
+            '> Available commands: home, projects, about, github, youtube, help, clear';
+          break;
+        case 'clear':
+          cliOutput.textContent = '';
+          break;
+        default:
+          cliOutput.textContent = `> Unknown command: "${cmd}". Type "help" for a list of commands.`;
+          break;
+      }
+    };
+
+    cliForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      runCommand(cliInput.value);
+      cliInput.value = '';
+    });
+
+    cmdChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const cmd = chip.getAttribute('data-cmd');
+        cliInput.value = cmd;
+        runCommand(cmd);
+        cliInput.value = '';
+        cliInput.focus();
+      });
+    });
+  </script>
+</body>
+</html>
